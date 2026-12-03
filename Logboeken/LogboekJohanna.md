@@ -43,7 +43,7 @@ Om de tokenizer te testen heb ik hem aangroepen en dit kwam er ongeveer uit:
 ```
 
 
-De tokenizer doet wat die moet doen en nu ga ik het volgende testen, de count_tokens functie. De output hiervan:
+De tokenizer doet wat die moet doen en nu ga ik het volgende testen, de count_tokens functie. De uitvoer hiervan:
 
 ```python
 tokenized_docs = []
@@ -58,8 +58,9 @@ vocab = build_vocab(tokenized_docs)
 print("Aantal unieke tokens:", len(vocab))
 ```
 
-Uitvoer:
+Output:
 
 ```bash
 Aantal unieke tokens: 3386
 ```
+Mijn doel is voor vandaag gehaald, de volgende stap is Byte-encoding, omdat dit in les 1 word toegepast wacht ik op de code hiervoor zodat we niet dubbel code schrijven.
