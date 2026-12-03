@@ -31,12 +31,17 @@ def load_text(filepath: str | Path):
     return text
 
 def count_pairs(tokens):
-    """Telt hoe vaak elk opeenvolgend paar voorkomt"""
+    """Telt opeenvolgende paren van letters en cijfers."""
     pairs = {}
     for i in range(len(tokens) - 1):
-        pair = (tokens[i], tokens[i + 1])
-        # Verhoogt de teller van dit paar met 1 (of begint bij 0 als het er nog niet is)
-        pairs[pair] = pairs.get(pair, 0) + 1
+        first = tokens[i]
+        second = tokens[i + 1]
+        # Alleen paren van letters en cijfers meenemen
+        if first.isalnum() and second.isalnum():
+            pair = (first, second)
+            # Verhoogt de teller van dit paar met 1 (of begint bij 0 als het er nog niet is)
+            pairs[pair] = pairs.get(pair, 0) + 1
+
     return pairs
 
 def most_common_pair(pairs):
@@ -64,23 +69,32 @@ def merge_pair(tokens, pair):
 
     return merged_tokens
 
-def train_bpe(text, num_merges=100, min_frequency=2):
-    """Leert BPE-samenvoegregels uit een tekst"""
-    # tekst omzetten naar losse karakters voor tokens
+def train_bpe(text, num_tokens=100, min_frequency=2):
+    """Leert BPE-samenvoegregels tot het gewenste aantal verschillende tokens."""
     tokens = list(text)
     merges = []
+    # Beginvocabulaire: alle verschillende losse karakters
+    vocabulary = set(tokens)
 
-    # max aantal samenvoegingen wordt meegegeven
-    for _ in range(num_merges):
+    if num_tokens < len(vocabulary):
+        raise ValueError(
+            f"Het gewenste aantal tokens ({num_tokens}) is kleiner "
+            f"dan het aantal verschillende begintekens ({len(vocabulary)})."
+        )
+    # Blijf samenvoegen totdat het gewenste vocabulaire is bereikt
+    while len(vocabulary) < num_tokens:
         pairs = count_pairs(tokens)
         if not pairs:
             break
         most_common = most_common_pair(pairs)
-        # stopt als het meest voorkomende paar te weinig voorkomt
+        # Stop als het meest voorkomende paar te weinig voorkomt
         if pairs[most_common] < min_frequency:
             break
-        tokens = merge_pair(tokens, most_common)
+
+        new_token = most_common[0] + most_common[1]
         merges.append(most_common)
+        vocabulary.add(new_token)
+        tokens = merge_pair(tokens, most_common)
 
     return merges
 
