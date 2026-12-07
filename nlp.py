@@ -1,6 +1,8 @@
 from pathlib import Path
 import re
 import json
+import math
+from collections import Counter
 
 def load_docs_per_line(filepath : str | Path):
     """Leest een txt. file in en geeft elk document (elke regel) als item in een lijst terug """
@@ -127,14 +129,14 @@ def basic_tokenize(text : str):
     # pakt hele woorden/cijfers of losse leestekens spaties doen hier niet mee
     return re.findall(r"\w+|[^\w\s]",text, flags=re.UNICODE)
 
-def count_tokens(tokens: list[str]):
+def count_tokens(tokens):
     """telt hoevaak elk token in 1 document voorkomt"""
     counts : dict[str,int]= {}
     for token in tokens:
         counts[token] = counts.get(token,0)+1
     return counts
 
-def build_vocab(tokenized_docs: list[list[str]]):
+def build_vocab(tokenized_docs):
     """Maakt een vaste mapping van token -> kolom-index."""
     vocab: dict[str, int] = {}
     for tokens in tokenized_docs:
@@ -142,6 +144,61 @@ def build_vocab(tokenized_docs: list[list[str]]):
             if token not in vocab:
                 vocab[token] = len(vocab)
     return vocab
+
+def compute_idf(all_tokenized_docs, vocab):
+    """Berekent ln(N / N_t) over alle documenten uit alle bestanden samen."""
+    total_docs = len(all_tokenized_docs)
+    if total_docs == 0:
+        return {token: 0.0 for token in vocab}
+
+    doc_counts = Counter()
+    for tokens in all_tokenized_docs:
+        doc_counts.update(set(tokens))
+
+    return {
+        token: math.log(total_docs / doc_counts[token]) if doc_counts[token] > 0 else 0.0
+        for token in vocab
+    }
+
+def encode_documents(tokenized_docs, vocab, mode="frequency", idf=None):
+    """Zet getokeniseerde documenten om naar multi-hot, frequency of tfidf."""
+    mode = mode.lower()
+    if mode not in {"multi-hot", "frequency", "tfidf"}:
+        raise ValueError(f"Onbekende encoding: {mode}")
+
+    if mode == "tfidf" and idf is None:
+        raise ValueError("Voor tfidf is idf nodig.")
+
+    vectors = []
+    vocab_size = len(vocab)
+
+    for tokens in tokenized_docs:
+        counts = count_tokens(tokens)
+        n_d = len(tokens)
+        row = [0] * vocab_size
+
+        for token, nt_d in counts.items():
+            idx = vocab.get(token)
+            if idx is None:
+                continue
+
+            if mode == "multi-hot":
+                row[idx] = 1
+            elif mode == "frequency":
+                row[idx] = nt_d
+            elif mode == "tfidf":
+                tf = nt_d / n_d if n_d > 0 else 0.0
+                row[idx] = tf * idf[token]
+
+        vectors.append(row)
+
+    return vectors
+
+def save_bow_file(filepath, payload):
+    """Slaat een bag-of-words representatie op als *.bow."""
+    path = Path(filepath)
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False)
 
 
 def main():

@@ -64,3 +64,33 @@ Output:
 Aantal unieke tokens: 3386
 ```
 Mijn doel is voor vandaag gehaald, de volgende stap is Byte-encoding, omdat dit in les 1 word toegepast wacht ik op de code hiervoor zodat we niet dubbel code schrijven.
+
+## 7-12-2026
+### doel:
+Mijn doel vandaag is om bagofwords.py werkend te krijgen vanuit het jupyternotebook, de bow-bestanden te generen en deze te classificeren.
+
+### aan de slag:
+Bagofwords word aangeroepen en pakt hierbij de argumenten uit de commandline. Hij kan:
+- argumenten inlezen
+- documenten inladen
+- BPE trainen en toepassen
+- vocubulaire en IDF maken
+- vectoren berekenen
+- opslaan van de output
+
+Om bagofwords te gebruiken heb ik dit getest in het les2.ipynb notebook. 
+```bash
+python3 bagofwords.py ../Input/cancer.txt ../Input/non_cancer.txt --encoding multi-hot --merges 5
+python3 bagofwords.py ../Input/cancer.txt ../Input/non_cancer.txt --encoding frequency --merges 5
+python3 bagofwords.py ../Input/cancer.txt ../Input/non_cancer.txt --encoding tfidf --merges 5
+ls -lh ../Output/*.bow
+```
+In les twee heb ik deze bestanden per encoding ingeladen, gecombineerd met labels 0-1 en gesplit met 80/20 training/test verhouding. Vervolgends heb ik per representatie een MultionialNB-model getrained en geevualueerd:
+
+#### Multinomial naive bayes
+[Multinomial naive bayes](https://www.geeksforgeeks.org/machine-learning/multinomial-naive-bayes/) is een classificatie model dat goed werkt bij tekstclassificatie en tellingen:
+- **fit op de trainingsdata**, hij kijkt hoe vaak elk token voorkomt bij documenten met label 1 en bij documenten met label 0, hoevaak komen deze klassen voor?
+- **prediction**, voor een document uit de testset berekent het model voor beide klassen hoe waarschijnlijk het is dat het document cancer of non cancer hoort op basis van de tokens in dat document.
+- **Kiezen van de hoogste score**, de klasse met de hoogste score wint en dit is dan de voorspelling
+
+Uit het resultaat scoort frequency het hoogste, dit was ook wel te verwachten omdat hij echt telt hoevaak de tokens voorkomen. Hierbij kan het model beter getraind worden
