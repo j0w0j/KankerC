@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import json
 
 def load_docs_per_line(filepath : str | Path):
     """Leest een txt. file in en geeft elk document (elke regel) als item in een lijst terug """
@@ -19,6 +20,106 @@ def load_multiple_files(*filepaths):
     for path in filepaths:
         result[path] = load_docs_per_line(path)
     return result
+
+def load_text(filepath: str | Path):
+    """Leest een txt. file in en geeft de volledige tekst terug als string"""
+    path = Path(filepath)
+    with path.open('r', encoding='utf-8') as f:
+        text = ""
+        for line in f:
+            text += line
+    return text
+
+def count_pairs(tokens):
+    """Telt hoe vaak elk opeenvolgend paar voorkomt"""
+    pairs = {}
+    for i in range(len(tokens) - 1):
+        pair = (tokens[i], tokens[i + 1])
+        # Verhoogt de teller van dit paar met 1 (of begint bij 0 als het er nog niet is)
+        pairs[pair] = pairs.get(pair, 0) + 1
+    return pairs
+
+def most_common_pair(pairs):
+    """Geeft het meest voorkomende paar terug"""
+    if not pairs:
+        return None
+    most_common = max(pairs, key=pairs.get)
+    return most_common
+
+def merge_pair(tokens, pair):
+    """Voegt dezelfde paren (van het gekozen paar) samen"""
+    merged_tokens = []
+    i = 0
+
+    while i < len(tokens):
+        # Als er nog een token is en de huidige 2 tokens overeenkomen met het paar die samengevoegd moet worden.
+        if i < len(tokens) - 1 and (tokens[i], tokens[i + 1]) == pair:
+            # Ze worden aan elkaar geplakt als ze overeenkomen
+            merged_tokens.append(tokens[i] + tokens[i + 1])
+            i += 2
+        else:
+            # Alleen huidige token toevoegen als ze niet overeen komen
+            merged_tokens.append(tokens[i])
+            i += 1
+
+    return merged_tokens
+
+def train_bpe(text, num_merges=100, min_frequency=2):
+    """Leert BPE-samenvoegregels uit een tekst"""
+    # tekst omzetten naar losse karakters voor tokens
+    tokens = list(text)
+    merges = []
+
+    # max aantal samenvoegingen wordt meegegeven
+    for _ in range(num_merges):
+        pairs = count_pairs(tokens)
+        if not pairs:
+            break
+        most_common = most_common_pair(pairs)
+        # stopt als het meest voorkomende paar te weinig voorkomt
+        if pairs[most_common] < min_frequency:
+            break
+        tokens = merge_pair(tokens, most_common)
+        merges.append(most_common)
+
+    return merges
+
+def apply_bpe(text, merges):
+    """Past een bestaande BPE-encoding toe op een tekst"""
+    tokens = list(text)
+    for pair in merges:
+        tokens = merge_pair(tokens, pair)
+    return tokens
+
+def decode_bpe(tokens):
+    """Zet BPE-tokens terug naar de oorspronkelijke tekst"""
+    return "".join(tokens)
+
+def save_encoding(merges, filepath):
+    """Slaat de BPE-encoding op in een bestand"""
+    path = Path(filepath)
+    with path.open('w', encoding='utf-8') as f:
+        json.dump(merges, f, ensure_ascii=False)
+
+def load_encoding(filepath):
+    """Leest een opgeslagen BPE-encoding in"""
+    path = Path(filepath)
+    with path.open('r', encoding='utf-8') as f:
+        merges = json.load(f)
+    return [tuple(pair) for pair in merges]
+
+def save_tokens(tokens, filepath):
+    """Slaat een lijst met tokens op in een bestand"""
+    path = Path(filepath)
+    with path.open('w', encoding='utf-8') as f:
+        json.dump(tokens, f, ensure_ascii=False)
+
+def load_tokens(filepath):
+    """Leest een lijst met tokens uit een bestand"""
+    path = Path(filepath)
+    with path.open('r', encoding='utf-8') as f:
+        tokens = json.load(f)
+    return tokens
 
 def basic_tokenize(text : str):
     """Zet tekst om naar kleine letters en haalt losse woorden/leestekens op"""
