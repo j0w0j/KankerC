@@ -143,25 +143,34 @@ def build_vocab(tokenized_docs: list[list[str]]):
                 vocab[token] = len(vocab)
     return vocab
 
+
 def main():
-    # dit gaan we niet zo gebruiken maar voor het testen gebruiken ik even een main
-    docs_per_file = load_multiple_files("KankerC/Input/test.txt", "KankerC/Input/test2.txt")
-    all_tokenized_docs = []
 
-    for filename, docs in docs_per_file.items():
-        print(f"\nPath= {filename}")
-        for i, doc in enumerate(docs, start=1):
-            tokens = basic_tokenize(doc)
-            all_tokenized_docs.append(tokens)
-            counts = count_tokens(tokens)
-            top_counts = sorted(counts.items(), key=lambda x: x[1], reverse=True)[:5]
-            print(f"  doc {i} ({len(tokens)} tokens): {tokens}")
-            print(f"  doc {i} top counts: {top_counts}")
+    docs = load_docs_per_line("Input/cancer.txt")
+    first_doc = docs[0]
 
-    vocab = build_vocab(all_tokenized_docs)
-    print(f"\n=== Vocab ({len(vocab)} unieke tokens) ===")
-    for token, idx in vocab.items():
-        print(f"{idx}: {token}")
+    tokens = basic_tokenize(first_doc)
 
+
+    counts = count_tokens(tokens)
+
+    top_counts = sorted(
+        counts.items(),
+        key=lambda x: x[1],
+        reverse=True
+    )[:10]
+
+    print(top_counts)
+
+    tokenized_docs = []
+
+    for doc in docs[:100]:
+        tokenized_docs.append(
+        basic_tokenize(doc)
+                            )
+
+        vocab = build_vocab(tokenized_docs)
+    
+    print("Aantal unieke tokens:", len(vocab))
 if __name__ == "__main__":
     main()
