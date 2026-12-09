@@ -6,13 +6,13 @@ import sys
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from nlp import load_text, save_tokens
+from nlp import bigram, load_text, save_tokens, trigram, unigram
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
         prog="ngram",
-        description="Train een n-gram model op *.tok bestanden en genereer nieuwe tokenreeksen.",
+        description="Train een n-gram model (n = 1, 2 of 3) op *.tok bestanden en genereer nieuwe tokenreeksen.",
     )
 
     parser.add_argument(
@@ -24,13 +24,13 @@ def parse_args():
         "-n",
         type=int,
         default=2,
-        help="De waarde van n voor het n-gram model (standaard: 2).",
+        help="De waarde van n: 1 (unigram), 2 (bigram) of 3 (trigram) (standaard: 2).",
     )
     parser.add_argument(
         "-l",
         "--length",
         type=int,
-        default=100,
+        default=100,S
         help="Aantal te genereren tokens (standaard: 100).",
     )
     parser.add_argument(
@@ -44,17 +44,19 @@ def parse_args():
 
 
 def build_transitions(tokens, n):
-    """Koppelt elke context van (n - 1) tokens aan {volgend_token: aantal}."""
+    """Koppelt elke context van (n - 1) tokens aan {next_token: count} met unigram, bigram of trigram."""
     transitions = {}
 
-    for i in range(len(tokens) - n + 1):
-        context = tuple(tokens[i : i + n - 1])
-        next_token = tokens[i + n - 1]
-
-        if context not in transitions:
-            transitions[context] = {}
-
-        transitions[context][next_token] = transitions[context].get(next_token, 0) + 1
+    if n == 1:
+        transitions[()] = unigram(tokens)
+    elif n == 2:
+        for (first_token, second_token), count in bigram(tokens).items():
+            transitions.setdefault((first_token,), {})[second_token] = count
+    elif n == 3:
+        for (first_token, second_token, third_token), count in trigram(tokens).items():
+            transitions.setdefault((first_token, second_token), {})[third_token] = count
+    else:
+        raise ValueError("Alleen n = 1, 2 of 3 wordt ondersteund.")
 
     return transitions
 
@@ -88,8 +90,8 @@ def generate_sequence(tokens, n, length):
 
     while len(sequence) < length:
         context = tuple(sequence[-(n - 1) :]) if n > 1 else ()
-        next_tok = pick_next_token(transitions, context, tokens)
-        sequence.append(next_tok)
+        next_token = pick_next_token(transitions, context, tokens)
+        sequence.append(next_token)
 
     return sequence[:length]
 
@@ -97,8 +99,8 @@ def generate_sequence(tokens, n, length):
 def main():
     args = parse_args()
 
-    if args.n < 1:
-        print("Fout: n moet minimaal 1 zijn.", file=sys.stderr)
+    if args.n not in {1, 2, 3}:
+        print("Fout: n moet 1, 2 of 3 zijn.", file=sys.stderr)
         sys.exit(1)
 
     if not args.tok_files:
