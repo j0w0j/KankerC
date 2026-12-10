@@ -30,7 +30,7 @@ def parse_args():
         "-l",
         "--length",
         type=int,
-        default=100,S
+        default=100,
         help="Aantal te genereren tokens (standaard: 100).",
     )
     parser.add_argument(
