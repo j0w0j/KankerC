@@ -223,3 +223,10 @@ __marimo__/
 .streamlit/secrets.toml
 
 /CasusC1
+
+Output/
+
+/Les3/OutputLes3
+/Les3/InputLes3
+Les3/bulkley.tok
+Les3/generated.tok

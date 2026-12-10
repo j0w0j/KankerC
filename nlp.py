@@ -200,6 +200,83 @@ def save_bow_file(filepath, payload):
     with path.open("w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False)
 
+def clean_gutenberg_text(text: str):
+    """Verwijdert de Gutenberg header en footer uit een tekst."""
+    start_marker = "*** START OF"
+    end_marker = "*** END OF"
+
+    if start_marker in text:
+        text = text.split(start_marker, 1)[1]
+        if "\n" in text:
+            text = text.split("\n", 1)[1]
+
+    if end_marker in text:
+        text = text.split(end_marker, 1)[0]
+
+    return text.strip()
+
+
+def tokenize_gutenberg_files(file_paths: list[Path], tokenizer=basic_tokenize):
+    combined_parts = []
+    for path in file_paths:
+        raw_text = path.read_text(encoding="utf-8")
+        combined_parts.append(clean_gutenberg_text(raw_text))
+
+    merged_text = "\n\n".join(combined_parts)
+
+    if tokenizer is not None:
+        return tokenizer(merged_text)
+
+    if "tokenize" in globals() and callable(globals()["tokenize"]):
+        return globals()["tokenize"](merged_text)
+
+    return merged_text.split()
+
+def unigram(tokens):
+    """
+    Genereert een unigram model van de tokens.
+    :param tokens: lijst van tokens
+    :return: dictionary met token als key en frequentie als value
+    """
+    model = {}
+    for token in tokens:
+        if token in model:
+            model[token] += 1
+        else:
+            model[token] = 1
+    return model
+
+
+def bigram(tokens):
+    """
+    Genereert een bigram model van de tokens.
+    :param tokens: lijst van tokens
+    :return: dictionary met (token1, token2) als key en frequentie als value
+    """
+    model = {}
+    for i in range(len(tokens) - 1):
+        pair = (tokens[i], tokens[i + 1])
+        if pair in model:
+            model[pair] += 1
+        else:
+            model[pair] = 1
+    return model
+
+
+def trigram(tokens):
+    """
+    Genereert een trigram model van de tokens.
+    :param tokens: lijst van tokens
+    :return: dictionary met (token1, token2, token3) als key en frequentie als value
+    """
+    model = {}
+    for i in range(len(tokens) - 2):
+        triplet = (tokens[i], tokens[i + 1], tokens[i + 2])
+        if triplet in model:
+            model[triplet] += 1
+        else:
+            model[triplet] = 1
+    return model
 
 def main():
 
@@ -227,6 +304,8 @@ def main():
                             )
 
         vocab = build_vocab(tokenized_docs)
+
+
     
     print("Aantal unieke tokens:", len(vocab))
 if __name__ == "__main__":

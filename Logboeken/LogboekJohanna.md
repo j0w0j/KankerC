@@ -94,3 +94,51 @@ In les twee heb ik deze bestanden per encoding ingeladen, gecombineerd met label
 - **Kiezen van de hoogste score**, de klasse met de hoogste score wint en dit is dan de voorspelling
 
 Uit het resultaat scoort frequency het hoogste, dit was ook wel te verwachten omdat hij echt telt hoevaak de tokens voorkomen. Hierbij kan het model beter getraind worden
+
+## 8-12-26 & 9-12-26 
+### doel:
+Mijn doel voor vandaag is om een begin te maken aan opdracht 3 **N-gram tekstgeneratie**. 
+
+### aan de slag:
+Hoe ik het zie is je hebt een zin bijvoorbeeld: _de kat krabt de krullen van de trap_ en je verdeeld het steeds als volgt
+- de kat krabt
+- kat krabt krullen
+- krabt krullen van
+- krullen van de
+- de trap de
+
+Wat kan je hier mee? Tellen welk volgend token na de vorige n-1 tokens komt en op basis van die kansen nieuwe tokens trekken.
+
+#### stappen:
+1. Data voorbereiden, dit moet in een **(*.tok)** file? eerst kijken wat dit is
+2. N-gram model & generatie, voor gekozen n tellen welke tokens volgen op n-1 tokens, kansen bepalen en nieuwe tokens genereren
+3. ngram.py voor de argumenten 
+4. use-case/notebook verwerken.
+
+Ik heb er trouwens nu ook voor beslote om Input/ mapje niet te gebruiken voor deze opdracht en zet nu een input mapje in les3 specifiek hiervoor.. Ik had dit achteraf gezien niet zo handig gedaan bij les2. 
+<br><br>
+Voor de tektst heb ik de [boeken](https://www.gutenberg.org/) gecopy paste in een .txt file in /InputLes3. Voor het opschonen van de tekst:
+- **clean_gutenberg_text()**, deze functie schoont de headers op zodat uiteindelijk alleen de tekst en licentietekst opgeslagen worden.
+- **tokenize_gutenberg_files()**, leest meerdere bestanden in schoont elk bestand op en plakt deze delen aanelkaar tot 1 geheel, ook zet hij de tekst om naar tokens met de al bestaande functie uit nlp.py.
+
+#### N-gram
+Het gene wat ik dacht te begrijpen dat de zin opschuift klopt dus niet helemaal... Na wat begrijpend lezen:
+Een [n-gram](https://en.wikipedia.org/wiki/N-gram) heeft 3 types (ook nog wel hogere orde) maar de typen die ik voor de opdracht ga gebruiken:
+- **unigram**, individuele items dus : "Ik" "ben "Johanna"
+- **bigram**, paren van items dus: "Ik ben" "ben Johanna"
+- **trigram**, in triplets dus: "Ik ben Johanna"
+
+Mij lijkt het handig om deze 3 typen in verschillende functies te zetten, deze functies staan in het nlp.py bestand. 
+<br><br>
+In ngram.py worden de juiste functies aangeroepen voor het trainen van het model, ook de commandline opties zijn teogeovoegd. Op basis van die tellingen berekent ngram.py de kansen op het volgende token en trekt het stap voor stap nieuwe tokens om een reeks van de gewenste lengte te maken. Als een combinatie van voorgaande tokens nog niet is voorgekomen, valt het script terug op een kortere context zodat het door kan gaan met genereren. De uitkomst wordt daarna weggeschreven naar een nieuw .tok bestand.
+
+#### de volgende stap
+De volgende stap is het vergelijken en netjes uitwerken in het notebook, hier ga ik morgen mee verder.
+
+### is mijn doel behaald?
+Ik vind dat mijn doel meer dan geslaagd is, om het een beetje samen te vatten:
+- teksten opgeschoond van txt files
+- functies geschreven voor uni,bi,tri grams, deze functies weer gebruikt in het commandline script
+- ngram script opgezet met commandline opties
+
+Voor vandaag (en eigenlijk gisteren) ga ik afronden en ga ik ook met Fleur overleggen over wat volgt.

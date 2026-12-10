@@ -24,7 +24,7 @@ def parse_args():
         "-m",
         "--merges",
         type=int,
-        default=25,
+        default=20,
         help="Aantal BPE merges.",
     )
     parser.add_argument(
@@ -48,7 +48,11 @@ def main():
     if not all_docs:
         raise ValueError("Geen documenten gevonden.")
 
-    merges = nlp.train_bpe("\n".join(all_docs), num_merges=args.merges, min_frequency=args.min_freq)
+    merges = nlp.train_bpe(
+        "\n".join(all_docs),
+        num_merges=args.merges,
+        min_frequency=args.min_freq,
+    )
 
     tokenized_per_file = {}
     all_tokenized_docs = []
