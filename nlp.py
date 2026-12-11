@@ -292,6 +292,39 @@ def trigram(tokens):
             model[triplet] = 1
     return model
 
+
+def create_cbow_data(tokens, n):
+    """Maakt CBOW-trainingsdata met n contexttokens links en rechts."""
+    X = []
+    y = []
+
+    for i in range(n, len(tokens) - n):
+        context = tokens[i-n:i] + tokens[i+1:i+n+1]
+        target = tokens[i]
+
+        X.append(context)
+        y.append(target)
+
+    return X, y
+
+
+def create_multihot(contexts, vocabulary):
+    """Zet contexten om naar multi-hot vectors."""
+    token_index = {token: i for i, token in enumerate(vocabulary)}
+
+    X = []
+
+    for context in contexts:
+        vector = [0] * len(vocabulary)
+
+        for token in context:
+            vector[token_index[token]] = 1
+
+        X.append(vector)
+
+    return X
+
+
 def main():
 
     docs = load_docs_per_line("Input/cancer.txt")
