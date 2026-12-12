@@ -48,14 +48,14 @@ def parse_args():
     parser.add_argument(
         "--max-samples",
         type=int,
-        default=10000,
+        default=50000,
         help="Maximaal aantal trainingsvoorbeelden (standaard: 10000)."
     )
 
     return parser.parse_args()
 
 
-def train_embedding_model(tokens, n, neurons, max_samples=10000):
+def train_embedding_model(tokens, n, neurons, max_samples=50000):
     """Trains a CBOW model and returns the trained model and vocabulary."""
 
     if n < 1 or neurons < 1 or max_samples < 1:
